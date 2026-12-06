@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview Assessment Form</title>
+<style>
+  :root{--blue:#a11f1f;--dark:#700312;--pale:#d9e2f3;--ink:#111;--muted:#595959;--paper:#fff;--line:#9e9e9e;--ui:#f4f6f9}
+  *{box-sizing:border-box}
+  html{background:#e7e9ed}
+  body{margin:0;color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.25}
+  button,input,textarea{font:inherit}
+  .toolbar{position:sticky;top:0;z-index:20;display:flex;justify-content:flex-end;gap:9px;padding:10px 18px;background:#a11f1f;box-shadow:0 2px 10px #0003}
+  .toolbar button{border:1px solid #ffffff55;border-radius:5px;background:#fff;color:var(--dark);padding:7px 12px;font-weight:700;cursor:pointer}
+  .toolbar button:hover{background:#eef3ff}
+  .toolbar .icon-btn{width:38px;padding:7px 0;font-size:18px;line-height:1}
+  .paper{width:210mm;min-height:297mm;margin:18px auto;padding:15mm 19mm 16mm;background:var(--paper);box-shadow:0 3px 18px #0003}
+  h1{margin:0 0 13px;color:var(--blue);font-size:21pt;line-height:1.1}
+  h2{margin:17px 0 10px;color:var(--blue);font-size:15pt;line-height:1.1}
+  .meta{width:100%;border-collapse:collapse;margin-bottom:13px}
+  .meta th,.meta td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle}
+  .meta th{width:29%;background:var(--blue);color:#fff;font-weight:700}
+  .meta input{width:100%;border:0;outline:0;background:transparent;padding:0;color:#111}
+  .instructions{margin:0 0 14px;color:#434343;font-size:10pt;font-style:italic}
+  .question{margin:0 0 16px;break-inside:avoid;page-break-inside:avoid}
+  .question-title{margin:0 0 7px;font-weight:700}
+  .field-label{display:block;margin:6px 0 3px;font-weight:700}
+  .field-label.comments{font-weight:400;font-style:italic;color:#434343}
+  textarea{display:block;width:100%;min-height:34px;padding:5px 6px;border:0;border-bottom:1px solid #bfbfbf;resize:vertical;overflow:hidden;outline:none;background:linear-gradient(#fff,#fff) padding-box}
+  textarea:focus{border-bottom-color:var(--blue);background:#f8faff}
+  .score-row{display:grid;grid-template-columns:165px 1fr;width:100%;min-height:27px;margin-top:8px;border:1px solid var(--line)}
+  .score-label{display:flex;align-items:center;padding:5px 8px;background:var(--blue);color:#fff;font-weight:700}
+  .score-row select{width:100%;border:0;padding:4px 8px;background:#fff;outline:0}
+  .overall-comments{min-height:115px;border:1px solid var(--line);padding:8px;resize:vertical}
+  .footer{display:flex;justify-content:space-between;margin-top:16px;padding-top:6px;border-top:1px solid #d0d0d0;color:#666;font-size:9pt}
+  .drawer-backdrop{display:none;position:fixed;inset:0;z-index:30;background:#0006}
+  .drawer-backdrop.open{display:block}
+  .drawer{position:absolute;right:0;top:0;width:min(620px,94vw);height:100%;overflow:auto;background:#fff;padding:18px;box-shadow:-5px 0 25px #0005}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-18px;background:#fff;padding:16px 0 12px;z-index:2;border-bottom:1px solid #ddd}
+  .drawer h2{margin:0;color:var(--dark)}
+  .close{border:0;background:transparent;font-size:25px;cursor:pointer}
+  .setting-note{color:#555;font-size:10pt}
+  .edit-item{display:grid;grid-template-columns:32px 1fr 32px 32px 32px;gap:6px;align-items:start;padding:8px 0;border-bottom:1px solid #eee}
+  .edit-item textarea{min-height:59px;border:1px solid #bbb;border-radius:4px}
+  .edit-item button,.settings-actions button{border:1px solid #9ca6b8;background:#f7f8fb;border-radius:4px;padding:6px;cursor:pointer}
+  .drag{padding-top:8px;color:#777;text-align:center;cursor:grab}
+  .settings-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .settings-actions .primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .toast{position:fixed;left:50%;bottom:24px;z-index:50;transform:translateX(-50%);background:#1e2c43;color:#fff;padding:9px 14px;border-radius:5px;opacity:0;pointer-events:none;transition:.18s}
+  .toast.show{opacity:1}
+  @media(max-width:860px){.paper{width:100%;min-height:0;margin:0;padding:18px;box-shadow:none}.toolbar{position:relative}.question{break-inside:auto}}
+  @media print{
+    @page{size:A4;margin:14mm 17mm 15mm}
+    html,body{background:#fff}
+    body{font-size:10.5pt}
+    .toolbar,.drawer-backdrop,.toast{display:none!important}
+    .paper{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}
+    h1{font-size:20pt} h2{font-size:14pt}
+    input,textarea,select{color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    textarea{resize:none}
+    .meta th,.score-label{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .footer{position:static}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar" aria-label="Document actions">
+  <button type="button" id="printBtn">Export as PDF</button>
+  <button type="button" id="settingsBtn" class="icon-btn" title="Edit questions" aria-label="Edit questions">⚙</button>
+</div>
+
+<main class="paper">
+  <h1>Interview Assessment Form</h1>
+  <table class="meta" aria-label="Interview details">
+    <tbody><tr><th>Candidate</th><td><input id="candidate" autocomplete="off" value="SATHISH NAGARI"></td></tr>
+    <tr><th>Role</th><td><input id="role" autocomplete="off" value=""></td></tr>
+    <tr><th>Interview date</th><td><input id="interviewDate" type="date" value=""></td></tr>
+    <tr><th>Interviewer</th><td><input id="interviewer" autocomplete="off" value=""></td></tr>
+  </tbody></table>
+  <p class="instructions">Score each question from 1 (weak) to 5 (excellent). Record the candidate's answer beneath the question, add your own observations under Interview comments, and enter a score in the box provided. Complete the overall assessment at the end.</p>
+  <h2>Interview Questions</h2>
+  <section id="questions"><article class="question" data-index="0">
+        <p class="question-title">1. Tell me a little bit about yourself?</p>
+        <label class="field-label">Answer:</label><textarea class="answer" style=""></textarea>
+        <label class="field-label comments">Interview comments:</label><textarea class="comments-input" style=""></textarea>
+        <div class="score-row"><div class="score-label">Score (1-5)</div><select aria-label="Score for question 1"><option value="" selected="selected"></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      </article><article class="question" data-index="1">
+        <p class="question-title">2. Your CV mentions Power Platform Governance, User &amp; License Administration, can you explain more about your experience?</p>
+        <label class="field-label">Answer:</label><textarea class="answer" style=""></textarea>
+        <label class="field-label comments">Interview comments:</label><textarea class="comments-input" style=""></textarea>
+        <div class="score-row"><div class="score-label">Score (1-5)</div><select aria-label="Score for question 2"><option value="" selected="selected"></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      </article><article class="question" data-index="2">
+        <p class="question-title">3. Can you talk about a time when you have managed platform credits/licenses/costs. What were they, what was your strategy, what was the process?</p>
+        <label class="field-label">Answer:</label><textarea class="answer" style=""></textarea>
+        <label class="field-label comments">Interview comments:</label><textarea class="comments-input" style=""></textarea>
+        <div class="score-row"><div class="score-label">Score (1-5)</div><select aria-label="Score for question 3"><option value="" selected="selected"></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      </article><article class="question" data-index="3">
+        <p class="question-title">4. Have you any experience in Copilot Studio and AI Builder? If so, can you tell me about them?</p>
+        <label class="field-label">Answer:</label><textarea class="answer" style=""></textarea>
+        <label class="field-label comments">Interview comments:</label><textarea class="comments-input" style=""></textarea>
+        <div class="score-row"><div class="score-label">Score (1-5)</div><select aria-label="Score for question 4"><option value="" selected="selected"></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      </article><article class="question" data-index="4">
+        <p class="question-title">5. What was the biggest challenge you faced while working on the Power Platform?</p>
+        <label class="field-label">Answer:</label><textarea class="answer" style=""></textarea>
+        <label class="field-label comments">Interview comments:</label><textarea class="comments-input" style=""></textarea>
+        <div class="score-row"><div class="score-label">Score (1-5)</div><select aria-label="Score for question 5"><option value="" selected="selected"></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      </article><article class="question" data-index="5">
+        <p class="question-title">6. How would you manage the DLP policy in the Power Platform?</p>
+        <label class="field-label">Answer:</label><textarea class="answer" style=""></textarea>
+        <label class="field-label comments">Interview comments:</label><textarea class="comments-input" style=""></textarea>
+        <div class="score-row"><div class="score-label">Score (1-5)</div><select aria-label="Score for question 6"><option value="" selected="selected"></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      </article><article class="question" data-index="6">
+        <p class="question-title">7. What is your recommended environment strategy for the Power Platform?</p>
+        <label class="field-label">Answer:</label><textarea class="answer" style=""></textarea>
+        <label class="field-label comments">Interview comments:</label><textarea class="comments-input" style=""></textarea>
+        <div class="score-row"><div class="score-label">Score (1-5)</div><select aria-label="Score for question 7"><option value="" selected="selected"></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      </article><article class="question" data-index="7">
+        <p class="question-title">8. Can you give me an example of when you have had to leverage Azure to mitigate missing Power Platform features?</p>
+        <label class="field-label">Answer:</label><textarea class="answer" style=""></textarea>
+        <label class="field-label comments">Interview comments:</label><textarea class="comments-input" style=""></textarea>
+        <div class="score-row"><div class="score-label">Score (1-5)</div><select aria-label="Score for question 8"><option value="" selected="selected"></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      </article><article class="question" data-index="8">
+        <p class="question-title">9. You mention Dataverse and roles/business units. Can you explain how you would handle row-level security in an app?</p>
+        <label class="field-label">Answer:</label><textarea class="answer" style=""></textarea>
+        <label class="field-label comments">Interview comments:</label><textarea class="comments-input" style=""></textarea>
+        <div class="score-row"><div class="score-label">Score (1-5)</div><select aria-label="Score for question 9"><option value="" selected="selected"></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      </article><article class="question" data-index="9">
+        <p class="question-title">10. What are the key standards you expect in a Power Automate flow?</p>
+        <label class="field-label">Answer:</label><textarea class="answer" style=""></textarea>
+        <label class="field-label comments">Interview comments:</label><textarea class="comments-input" style=""></textarea>
+        <div class="score-row"><div class="score-label">Score (1-5)</div><select aria-label="Score for question 10"><option value="" selected="selected"></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      </article><article class="question" data-index="10">
+        <p class="question-title">11. When would you recommend each of the different Power App types?</p>
+        <label class="field-label">Answer:</label><textarea class="answer" style=""></textarea>
+        <label class="field-label comments">Interview comments:</label><textarea class="comments-input" style=""></textarea>
+        <div class="score-row"><div class="score-label">Score (1-5)</div><select aria-label="Score for question 11"><option value="" selected="selected"></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      </article></section>
+  <h2>Overall Assessment</h2>
+  <label class="field-label" for="overallComments">Overall comments</label>
+  <textarea id="overallComments" class="overall-comments" style=""></textarea>
+  <div class="score-row">
+    <div class="score-label">Overall score (1-5)</div>
+    <select id="overallScore" aria-label="Overall score"><option value="" selected="selected"></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+  </div>
+  <div class="footer"><span>Interview Assessment Form</span></div>
+</main>
+
+<div class="drawer-backdrop" id="drawerBackdrop">
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="drawer-head"><h2 id="settingsTitle">Question settings</h2><button class="close" id="closeSettings" aria-label="Close settings">×</button></div>
+    <p class="setting-note">Edit, add, remove or reorder questions. “Save to this browser” uses localStorage. “Save HTML file” writes a reusable copy with these questions embedded. In supported Chromium browsers, choose the current file in the picker to replace it.</p>
+    <div id="questionEditor"><div class="edit-item" data-i="0">
+      <span class="drag" title="Question 1">1</span>
+      <textarea aria-label="Question 1">Tell me a little bit about yourself?</textarea>
+      <button title="Move up" aria-label="Move question 1 up" data-action="up">↑</button>
+      <button title="Move down" aria-label="Move question 1 down" data-action="down">↓</button>
+      <button title="Delete" aria-label="Delete question 1" data-action="delete">×</button>
+    </div><div class="edit-item" data-i="1">
+      <span class="drag" title="Question 2">2</span>
+      <textarea aria-label="Question 2">Your CV mentions Power Platform Governance, User &amp; License Administration, can you explain more about your experience?</textarea>
+      <button title="Move up" aria-label="Move question 2 up" data-action="up">↑</button>
+      <button title="Move down" aria-label="Move question 2 down" data-action="down">↓</button>
+      <button title="Delete" aria-label="Delete question 2" data-action="delete">×</button>
+    </div><div class="edit-item" data-i="2">
+      <span class="drag" title="Question 3">3</span>
+      <textarea aria-label="Question 3">Can you talk about a time when you have managed platform credits/licenses/costs. What were they, what was your strategy, what was the process?</textarea>
+      <button title="Move up" aria-label="Move question 3 up" data-action="up">↑</button>
+      <button title="Move down" aria-label="Move question 3 down" data-action="down">↓</button>
+      <button title="Delete" aria-label="Delete question 3" data-action="delete">×</button>
+    </div><div class="edit-item" data-i="3">
+      <span class="drag" title="Question 4">4</span>
+      <textarea aria-label="Question 4">Have you any experience in Copilot Studio and AI Builder? If so, can you tell me about them?</textarea>
+      <button title="Move up" aria-label="Move question 4 up" data-action="up">↑</button>
+      <button title="Move down" aria-label="Move question 4 down" data-action="down">↓</button>
+      <button title="Delete" aria-label="Delete question 4" data-action="delete">×</button>
+    </div><div class="edit-item" data-i="4">
+      <span class="drag" title="Question 5">5</span>
+      <textarea aria-label="Question 5">What was the biggest challenge you faced while working on the Power Platform?</textarea>
+      <button title="Move up" aria-label="Move question 5 up" data-action="up">↑</button>
+      <button title="Move down" aria-label="Move question 5 down" data-action="down">↓</button>
+      <button title="Delete" aria-label="Delete question 5" data-action="delete">×</button>
+    </div><div class="edit-item" data-i="5">
+      <span class="drag" title="Question 6">6</span>
+      <textarea aria-label="Question 6">How would you manage the DLP policy in the Power Platform?</textarea>
+      <button title="Move up" aria-label="Move question 6 up" data-action="up">↑</button>
+      <button title="Move down" aria-label="Move question 6 down" data-action="down">↓</button>
+      <button title="Delete" aria-label="Delete question 6" data-action="delete">×</button>
+    </div><div class="edit-item" data-i="6">
+      <span class="drag" title="Question 7">7</span>
+      <textarea aria-label="Question 7">What is your recommended environment strategy for the Power Platform?</textarea>
+      <button title="Move up" aria-label="Move question 7 up" data-action="up">↑</button>
+      <button title="Move down" aria-label="Move question 7 down" data-action="down">↓</button>
+      <button title="Delete" aria-label="Delete question 7" data-action="delete">×</button>
+    </div><div class="edit-item" data-i="7">
+      <span class="drag" title="Question 8">8</span>
+      <textarea aria-label="Question 8">Can you give me an example of when you have had to leverage Azure to mitigate missing Power Platform features?</textarea>
+      <button title="Move up" aria-label="Move question 8 up" data-action="up">↑</button>
+      <button title="Move down" aria-label="Move question 8 down" data-action="down">↓</button>
+      <button title="Delete" aria-label="Delete question 8" data-action="delete">×</button>
+    </div><div class="edit-item" data-i="8">
+      <span class="drag" title="Question 9">9</span>
+      <textarea aria-label="Question 9">You mention Dataverse and roles/business units. Can you explain how you would handle row-level security in an app?</textarea>
+      <button title="Move up" aria-label="Move question 9 up" data-action="up">↑</button>
+      <button title="Move down" aria-label="Move question 9 down" data-action="down">↓</button>
+      <button title="Delete" aria-label="Delete question 9" data-action="delete">×</button>
+    </div><div class="edit-item" data-i="9">
+      <span class="drag" title="Question 10">10</span>
+      <textarea aria-label="Question 10">What are the key standards you expect in a Power Automate flow?</textarea>
+      <button title="Move up" aria-label="Move question 10 up" data-action="up">↑</button>
+      <button title="Move down" aria-label="Move question 10 down" data-action="down">↓</button>
+      <button title="Delete" aria-label="Delete question 10" data-action="delete">×</button>
+    </div><div class="edit-item" data-i="10">
+      <span class="drag" title="Question 11">11</span>
+      <textarea aria-label="Question 11">When would you recommend each of the different Power App types?</textarea>
+      <button title="Move up" aria-label="Move question 11 up" data-action="up">↑</button>
+      <button title="Move down" aria-label="Move question 11 down" data-action="down">↓</button>
+      <button title="Delete" aria-label="Delete question 11" data-action="delete">×</button>
+    </div></div>
+    <div class="settings-actions">
+      <button id="addQuestion">+ Add question</button>
+      <button id="saveLocal" class="primary">Save to this browser</button>
+      <button id="saveHtml">Save HTML file</button>
+      <button id="resetQuestions">Reset original questions</button>
+    </div>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script id="embedded-data" type="application/json">{"questions":["Tell me a little bit about yourself?","Your CV mentions Power Platform Governance, User & License Administration, can you explain more about your experience?","Can you talk about a time when you have managed platform credits/licenses/costs. What were they, what was your strategy, what was the process?","Have you any experience in Copilot Studio and AI Builder? If so, can you tell me about them?","What was the biggest challenge you faced while working on the Power Platform?","How would you manage the DLP policy in the Power Platform?","What is your recommended environment strategy for the Power Platform?","Can you give me an example of when you have had to leverage Azure to mitigate missing Power Platform features?","You mention Dataverse and roles/business units. Can you explain how you would handle row-level security in an app?","What are the key standards you expect in a Power Automate flow?","When would you recommend each of the different Power App types?"]}</script>
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'interview-assessment-form-v1';
+  const embedded = JSON.parse(document.getElementById('embedded-data').textContent);
+  let questions = [...embedded.questions];
+  const $ = s => document.querySelector(s);
+  const qRoot = $('#questions'), editor = $('#questionEditor'), backdrop = $('#drawerBackdrop');
+
+  function escapeHtml(value){return String(value).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+  function scoreOptions(value=''){return '<option value=""></option>'+[1,2,3,4,5].map(n=>`<option ${String(value)===String(n)?'selected':''}>${n}</option>`).join('');}
+  function currentAnswers(){
+    return [...document.querySelectorAll('.question')].map(el=>({
+      answer:el.querySelector('.answer').value,
+      comments:el.querySelector('.comments-input').value,
+      score:el.querySelector('select').value
+    }));
+  }
+  function renderQuestions(state=[]){
+    qRoot.innerHTML = questions.map((q,i)=>{
+      const s=state[i]||{};
+      return `<article class="question" data-index="${i}">
+        <p class="question-title">${i+1}. ${escapeHtml(q)}</p>
+        <label class="field-label">Answer:</label><textarea class="answer">${escapeHtml(s.answer||'')}</textarea>
+        <label class="field-label comments">Interview comments:</label><textarea class="comments-input">${escapeHtml(s.comments||'')}</textarea>
+        <div class="score-row"><div class="score-label">Score (1-5)</div><select aria-label="Score for question ${i+1}">${scoreOptions(s.score)}</select></div>
+      </article>`;
+    }).join('');
+    document.querySelectorAll('textarea').forEach(bindGrow);
+  }
+  function bindGrow(t){
+    const grow=()=>{t.style.height='auto';t.style.height=Math.max(t.classList.contains('overall-comments')?115:34,t.scrollHeight)+'px'};
+    t.addEventListener('input',grow); grow();
+  }
+  function renderEditor(){
+    editor.innerHTML=questions.map((q,i)=>`<div class="edit-item" data-i="${i}">
+      <span class="drag" title="Question ${i+1}">${i+1}</span>
+      <textarea aria-label="Question ${i+1}">${escapeHtml(q)}</textarea>
+      <button title="Move up" aria-label="Move question ${i+1} up" data-action="up">↑</button>
+      <button title="Move down" aria-label="Move question ${i+1} down" data-action="down">↓</button>
+      <button title="Delete" aria-label="Delete question ${i+1}" data-action="delete">×</button>
+    </div>`).join('');
+  }
+  function syncEditor(){questions=[...editor.querySelectorAll('textarea')].map(t=>t.value.trim()).filter(Boolean);}
+  function applyEditor(){const state=currentAnswers();syncEditor();renderQuestions(state);renderEditor();}
+  function collectForm(){
+    return {questions:[...questions],candidate:$('#candidate').value,role:$('#role').value,interviewDate:$('#interviewDate').value,interviewer:$('#interviewer').value,answers:currentAnswers(),overallComments:$('#overallComments').value,overallScore:$('#overallScore').value};
+  }
+  function loadForm(data){
+    if(!data)return; questions=Array.isArray(data.questions)&&data.questions.length?data.questions:[...embedded.questions];
+    ['candidate','role','interviewDate','interviewer','overallComments','overallScore'].forEach(k=>{if(data[k]!==undefined && $('#'+k)) $('#'+k).value=data[k]});
+    renderQuestions(data.answers||[]); renderEditor(); bindGrow($('#overallComments'));
+  }
+  function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+  function buildSelfContainedHtml(){
+    applyEditor();
+    const data={questions:[...questions]};
+    const safe=JSON.stringify(data).replace(/</g,'\\u003c');
+    const clone=document.documentElement.cloneNode(true);
+    clone.querySelector('#embedded-data').textContent=safe;
+    clone.querySelector('#drawerBackdrop').classList.remove('open');
+    clone.querySelectorAll('input').forEach((el,i)=>{const src=document.querySelectorAll('input')[i];el.setAttribute('value',src.value)});
+    clone.querySelectorAll('textarea').forEach((el,i)=>{const src=document.querySelectorAll('textarea')[i];el.textContent=src.value;el.style.height=''});
+    clone.querySelectorAll('select').forEach((el,i)=>{const src=document.querySelectorAll('select')[i];[...el.options].forEach(o=>o.removeAttribute('selected'));if(src.selectedIndex>=0)el.options[src.selectedIndex].setAttribute('selected','selected')});
+    return '<!doctype html>\n'+clone.outerHTML;
+  }
+  async function saveHtml(){
+    const content=buildSelfContainedHtml();
+    const blob=new Blob([content],{type:'text/html'});
+    try{
+      if(window.showSaveFilePicker){
+        const handle=await window.showSaveFilePicker({suggestedName:'Interview Assessment Form.html',types:[{description:'HTML file',accept:{'text/html':['.html']}}]});
+        const writable=await handle.createWritable();await writable.write(blob);await writable.close();toast('HTML file saved');return;
+      }
+    }catch(e){if(e.name==='AbortError')return;}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Interview Assessment Form.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('HTML copy downloaded');
+  }
+
+  $('#settingsBtn').addEventListener('click',()=>{renderEditor();backdrop.classList.add('open')});
+  $('#closeSettings').addEventListener('click',()=>{applyEditor();backdrop.classList.remove('open')});
+  backdrop.addEventListener('click',e=>{if(e.target===backdrop){applyEditor();backdrop.classList.remove('open')}});
+  editor.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;syncEditor();const item=b.closest('.edit-item'),i=Number(item.dataset.i),action=b.dataset.action;if(action==='delete')questions.splice(i,1);if(action==='up'&&i>0)[questions[i-1],questions[i]]=[questions[i],questions[i-1]];if(action==='down'&&i<questions.length-1)[questions[i+1],questions[i]]=[questions[i],questions[i+1]];renderEditor()});
+  $('#addQuestion').addEventListener('click',()=>{syncEditor();questions.push('New interview question');renderEditor();editor.lastElementChild.querySelector('textarea').focus()});
+  $('#saveLocal').addEventListener('click',()=>{applyEditor();localStorage.setItem(STORAGE_KEY,JSON.stringify(collectForm()));toast('Saved in this browser')});
+  $('#saveHtml').addEventListener('click',saveHtml);
+  $('#resetQuestions').addEventListener('click',()=>{questions=[...embedded.questions];renderEditor();toast('Original questions restored')});
+  $('#printBtn').addEventListener('click',()=>{document.querySelectorAll('textarea').forEach(t=>t.dispatchEvent(new Event('input')));window.print()});
+  window.addEventListener('beforeprint',()=>document.querySelectorAll('textarea').forEach(t=>t.dispatchEvent(new Event('input'))));
+
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')}catch(_){saved=null}
+  loadForm(saved||{questions:embedded.questions});
+})();
+</script>
+
+
+</body></html>

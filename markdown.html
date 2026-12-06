@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown Viewer</title>
+  <style>
+    :root {
+      --tjx-red: #CC0000;
+      --tjx-red-dark: #A30000;
+      --tjx-red-light: #FF1A1A;
+      --tjx-black: #1A1A1A;
+      --tjx-charcoal: #2D2D2D;
+      --tjx-grey-900: #333333;
+      --tjx-grey-700: #555555;
+      --tjx-grey-500: #888888;
+      --tjx-grey-300: #C4C4C4;
+      --tjx-grey-200: #E0E0E0;
+      --tjx-grey-100: #F2F2F2;
+      --tjx-white: #FFFFFF;
+      --tjx-cream: #FAF9F7;
+      --font-body: Arial, Helvetica, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", monospace;
+      --radius: 0;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+      --transition: 180ms ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--tjx-grey-100);
+      color: var(--tjx-grey-900);
+      font-family: var(--font-body);
+    }
+
+    body {
+      padding: 0;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--tjx-grey-300);
+      background: var(--tjx-white);
+    }
+
+    .title-wrap {
+      display: block;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 1.15rem;
+      line-height: 1.2;
+      font-weight: 700;
+      color: var(--tjx-black);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .picker-button {
+      border: 1px solid var(--tjx-red-dark);
+      border-radius: 0;
+      background: var(--tjx-red);
+      color: var(--tjx-white);
+      padding: 9px 14px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .picker-button:hover,
+    .picker-button:focus-visible {
+      background: var(--tjx-red-dark);
+      border-color: var(--tjx-red-dark);
+      outline: none;
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--tjx-grey-900);
+      font-weight: 600;
+    }
+
+    .toggle input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 58px;
+      height: 32px;
+      border-radius: 0;
+      background: var(--tjx-grey-300);
+      border: 1px solid var(--tjx-grey-500);
+      transition: background var(--transition);
+      flex-shrink: 0;
+    }
+
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 0;
+      background: var(--tjx-white);
+      border: 1px solid var(--tjx-grey-300);
+      box-shadow: none;
+      transition: transform var(--transition);
+    }
+
+    .toggle input:checked + .toggle-track {
+      background: var(--tjx-red);
+      border-color: var(--tjx-red-dark);
+    }
+
+    .toggle input:checked + .toggle-track::after {
+      transform: translateX(26px);
+    }
+
+    .workspace {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .panel {
+      min-height: 0;
+      border-radius: var(--radius);
+      background: var(--tjx-white);
+      border: 0;
+      overflow: hidden;
+    }
+
+    .panel:first-child {
+      border-right: 1px solid var(--tjx-grey-300);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--tjx-grey-200);
+      background: var(--tjx-cream);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--tjx-grey-700);
+    }
+
+    .file-count,
+    .file-path {
+      color: var(--tjx-grey-700);
+      font-size: 0.88rem;
+    }
+
+    .sidebar-list {
+      height: calc(100% - 61px);
+      overflow: auto;
+      padding: 0;
+    }
+
+    .file-item {
+      width: 100%;
+      text-align: left;
+      border: 0;
+      border-bottom: 1px solid var(--tjx-grey-200);
+      background: transparent;
+      border-radius: 0;
+      padding: 12px 16px;
+      cursor: pointer;
+      font: inherit;
+      color: var(--tjx-grey-900);
+      transition: background var(--transition), color var(--transition);
+      display: grid;
+      gap: 3px;
+    }
+
+    .file-item:hover,
+    .file-item:focus-visible {
+      background: var(--tjx-grey-100);
+      outline: none;
+    }
+
+    .file-item.active {
+      background: rgba(204, 0, 0, 0.08);
+      box-shadow: inset 3px 0 0 var(--tjx-red);
+    }
+
+    .file-name {
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .file-meta {
+      font-size: 0.84rem;
+      color: var(--tjx-grey-700);
+      word-break: break-word;
+    }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      padding: 28px;
+      text-align: center;
+      color: var(--tjx-grey-700);
+    }
+
+    .empty-card {
+      max-width: 42ch;
+      padding: 28px;
+      border-radius: 0;
+      background: var(--tjx-cream);
+      border: 1px solid var(--tjx-grey-200);
+    }
+
+    .viewer {
+      height: calc(100% - 61px);
+      overflow: auto;
+      padding: 20px 24px;
+    }
+
+    .viewer-body {
+      max-width: 78ch;
+      margin: 0 auto;
+      font-size: 1.02rem;
+      line-height: 1.75;
+      font-family: var(--font-body);
+      color: var(--tjx-grey-900);
+    }
+
+    .viewer-body h1,
+    .viewer-body h2,
+    .viewer-body h3,
+    .viewer-body h4,
+    .viewer-body h5,
+    .viewer-body h6 {
+      font-family: var(--font-body);
+      line-height: 1.15;
+      margin: 1.6em 0 0.6em;
+      color: var(--tjx-black);
+    }
+
+    .viewer-body h1:first-child,
+    .viewer-body h2:first-child,
+    .viewer-body h3:first-child {
+      margin-top: 0;
+    }
+
+    .viewer-body p,
+    .viewer-body ul,
+    .viewer-body ol,
+    .viewer-body blockquote,
+    .viewer-body pre {
+      margin: 0 0 1.1em;
+    }
+
+    .viewer-body a {
+      color: var(--tjx-red-dark);
+    }
+
+    .viewer-body code {
+      background: var(--tjx-grey-100);
+      padding: 0.12em 0.4em;
+      border-radius: 0;
+      font-family: var(--font-mono);
+      font-size: 0.94em;
+    }
+
+    .viewer-body pre {
+      background: var(--tjx-black);
+      color: var(--tjx-white);
+      padding: 16px;
+      border-radius: 0;
+      overflow: auto;
+      box-shadow: none;
+    }
+
+    .viewer-body pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+
+    .viewer-body blockquote {
+      padding: 10px 16px;
+      border-left: 4px solid var(--tjx-red);
+      background: var(--tjx-grey-100);
+      border-radius: 0;
+    }
+
+    .viewer-body hr {
+      border: 0;
+      border-top: 1px solid var(--tjx-grey-200);
+      margin: 2em 0;
+    }
+
+    .raw-html {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0 auto;
+      max-width: 88ch;
+      padding: 18px;
+      border-radius: 0;
+      background: var(--tjx-black);
+      color: var(--tjx-white);
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      line-height: 1.6;
+      overflow: auto;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 0;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        padding: 10px 12px;
+      }
+
+      .toolbar {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(220px, 280px) minmax(420px, 1fr);
+      }
+
+      .panel:first-child {
+        border-right: 0;
+        border-bottom: 1px solid var(--tjx-grey-300);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="title-wrap">
+        <h1>Markdown Viewer</h1>
+      </div>
+      <div class="toolbar">
+        <button id="pickFolderButton" class="picker-button" type="button">Select Folder</button>
+        <label class="toggle" for="rawToggle">
+          <span>Raw Markdown</span>
+          <input id="rawToggle" type="checkbox">
+          <span class="toggle-track" aria-hidden="true"></span>
+        </label>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Markdown Files</h2>
+          <span id="fileCount" class="file-count">0 files</span>
+        </div>
+        <div id="sidebarList" class="sidebar-list">
+          <div class="empty-state">
+            <div class="empty-card">
+              Pick a folder to load markdown files. Files ending in <strong>.md</strong> or <strong>.markdown</strong> will appear here.
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Preview</h2>
+          <span id="filePath" class="file-path">No file selected</span>
+        </div>
+        <div id="viewer" class="viewer">
+          <div class="empty-state">
+            <div class="empty-card">
+              The reader pane will show formatted markdown here. Turn on the toggle in the top-right to inspect the raw markdown source instead.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <input id="folderInput" class="sr-only" type="file" webkitdirectory directory multiple accept=".md,.markdown,text/markdown">
+
+  <script>
+    const folderInput = document.getElementById("folderInput");
+    const pickFolderButton = document.getElementById("pickFolderButton");
+    const rawToggle = document.getElementById("rawToggle");
+    const sidebarList = document.getElementById("sidebarList");
+    const viewer = document.getElementById("viewer");
+    const fileCount = document.getElementById("fileCount");
+    const filePath = document.getElementById("filePath");
+
+    const state = {
+      files: [],
+      selectedPath: null,
+      renderedHtml: "",
+      fileText: ""
+    };
+
+    pickFolderButton.addEventListener("click", () => {
+      folderInput.click();
+    });
+
+    folderInput.addEventListener("change", async (event) => {
+      const files = Array.from(event.target.files || [])
+        .filter((file) => /\.(md|markdown)$/i.test(file.name))
+        .map((file) => ({
+          name: file.name,
+          path: file.webkitRelativePath || file.name,
+          file
+        }))
+        .sort((left, right) => left.path.localeCompare(right.path));
+
+      state.files = files;
+      state.selectedPath = null;
+      state.renderedHtml = "";
+      state.fileText = "";
+      updateSidebar();
+      updateViewer();
+
+      if (state.files.length > 0) {
+        await openFile(state.files[0].path);
+      }
+    });
+
+    rawToggle.addEventListener("change", () => {
+      updateViewer();
+    });
+
+    async function openFile(path) {
+      const target = state.files.find((entry) => entry.path === path);
+      if (!target) {
+        return;
+      }
+
+      state.selectedPath = target.path;
+      state.fileText = await target.file.text();
+      state.renderedHtml = renderMarkdown(state.fileText);
+      updateSidebar();
+      updateViewer();
+    }
+
+    function updateSidebar() {
+      fileCount.textContent = `${state.files.length} file${state.files.length === 1 ? "" : "s"}`;
+
+      if (state.files.length === 0) {
+        sidebarList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-card">
+              Pick a folder to load markdown files. Files ending in <strong>.md</strong> or <strong>.markdown</strong> will appear here.
+            </div>
+          </div>`;
+        return;
+      }
+
+      sidebarList.innerHTML = "";
+
+      for (const entry of state.files) {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = `file-item${entry.path === state.selectedPath ? " active" : ""}`;
+        item.innerHTML = `
+          <span class="file-name">${escapeHtml(entry.name)}</span>
+          <span class="file-meta">${escapeHtml(entry.path)}</span>`;
+        item.addEventListener("click", () => {
+          openFile(entry.path);
+        });
+        sidebarList.appendChild(item);
+      }
+    }
+
+    function updateViewer() {
+      if (!state.selectedPath) {
+        filePath.textContent = "No file selected";
+        viewer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-card">
+              The reader pane will show formatted markdown here. Turn on the toggle in the top-right to inspect the raw markdown source instead.
+            </div>
+          </div>`;
+        return;
+      }
+
+      filePath.textContent = state.selectedPath;
+
+      if (rawToggle.checked) {
+        viewer.innerHTML = `<pre class="raw-html">${escapeHtml(state.fileText)}</pre>`;
+        return;
+      }
+
+      viewer.innerHTML = `<article class="viewer-body">${state.renderedHtml}</article>`;
+    }
+
+    function renderMarkdown(markdown) {
+      const normalized = markdown.replace(/\r\n?/g, "\n");
+      const lines = normalized.split("\n");
+      const html = [];
+      const paragraph = [];
+      let inUnorderedList = false;
+      let inOrderedList = false;
+      let inCodeFence = false;
+      let codeFenceLanguage = "";
+      let codeFenceLines = [];
+
+      const closeParagraph = () => {
+        if (paragraph.length === 0) {
+          return;
+        }
+        html.push(`<p>${parseInline(paragraph.join(" ").trim())}</p>`);
+        paragraph.length = 0;
+      };
+
+      const closeLists = () => {
+        if (inUnorderedList) {
+          html.push("</ul>");
+          inUnorderedList = false;
+        }
+        if (inOrderedList) {
+          html.push("</ol>");
+          inOrderedList = false;
+        }
+      };
+
+      const closeCodeFence = () => {
+        if (!inCodeFence) {
+          return;
+        }
+        const languageClass = codeFenceLanguage ? ` class="language-${escapeHtml(codeFenceLanguage)}"` : "";
+        html.push(`<pre><code${languageClass}>${escapeHtml(codeFenceLines.join("\n"))}</code></pre>`);
+        inCodeFence = false;
+        codeFenceLanguage = "";
+        codeFenceLines = [];
+      };
+
+      for (const line of lines) {
+        if (inCodeFence) {
+          if (/^```/.test(line.trim())) {
+            closeCodeFence();
+          } else {
+            codeFenceLines.push(line);
+          }
+          continue;
+        }
+
+        const trimmed = line.trim();
+
+        if (/^```/.test(trimmed)) {
+          closeParagraph();
+          closeLists();
+          inCodeFence = true;
+          codeFenceLanguage = trimmed.slice(3).trim();
+          continue;
+        }
+
+        if (trimmed === "") {
+          closeParagraph();
+          closeLists();
+          continue;
+        }
+
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+          closeParagraph();
+          closeLists();
+          html.push("<hr>");
+          continue;
+        }
+
+        const headingMatch = trimmed.match(/^(#{1,6})\s+(.*)$/);
+        if (headingMatch) {
+          closeParagraph();
+          closeLists();
+          const level = headingMatch[1].length;
+          html.push(`<h${level}>${parseInline(headingMatch[2].trim())}</h${level}>`);
+          continue;
+        }
+
+        const blockquoteMatch = trimmed.match(/^>\s?(.*)$/);
+        if (blockquoteMatch) {
+          closeParagraph();
+          closeLists();
+          html.push(`<blockquote>${parseInline(blockquoteMatch[1])}</blockquote>`);
+          continue;
+        }
+
+        const unorderedMatch = line.match(/^\s*[-*+]\s+(.*)$/);
+        if (unorderedMatch) {
+          closeParagraph();
+          if (inOrderedList) {
+            html.push("</ol>");
+            inOrderedList = false;
+          }
+          if (!inUnorderedList) {
+            html.push("<ul>");
+            inUnorderedList = true;
+          }
+          html.push(`<li>${parseInline(unorderedMatch[1].trim())}</li>`);
+          continue;
+        }
+
+        const orderedMatch = line.match(/^\s*\d+\.\s+(.*)$/);
+        if (orderedMatch) {
+          closeParagraph();
+          if (inUnorderedList) {
+            html.push("</ul>");
+            inUnorderedList = false;
+          }
+          if (!inOrderedList) {
+            html.push("<ol>");
+            inOrderedList = true;
+          }
+          html.push(`<li>${parseInline(orderedMatch[1].trim())}</li>`);
+          continue;
+        }
+
+        paragraph.push(trimmed);
+      }
+
+      closeParagraph();
+      closeLists();
+      closeCodeFence();
+      return html.join("\n");
+    }
+
+    function parseInline(text) {
+      const codeSpans = [];
+      let safe = escapeHtml(text);
+
+      safe = safe.replace(/`([^`]+)`/g, (_, code) => {
+        const token = `%%CODE${codeSpans.length}%%`;
+        codeSpans.push(`<code>${escapeHtml(code)}</code>`);
+        return token;
+      });
+
+      safe = safe.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img alt="$1" src="$2">');
+      safe = safe.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer noopener">$1</a>');
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      safe = safe.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+      safe = safe.replace(/(^|\W)\*([^*]+)\*(?=\W|$)/g, "$1<em>$2</em>");
+      safe = safe.replace(/(^|\W)_([^_]+)_(?=\W|$)/g, "$1<em>$2</em>");
+
+      for (let index = 0; index < codeSpans.length; index += 1) {
+        safe = safe.replace(`%%CODE${index}%%`, codeSpans[index]);
+      }
+
+      return safe;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+  </script>
+</body>
+</html>

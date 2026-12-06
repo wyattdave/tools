@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tools — Web Apps Directory</title>
+  <meta name="description" content="A high-density, scannable directory of single-page HTML web apps.">
+  <script>
+    (() => {
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('toolsThemeDirectory') || 'light';
+      } catch (oError) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-alt: #fafbfc;
+      --line: #e3e6eb;
+      --line-strong: #c9ced7;
+      --text: #0a0d13;
+      --dim: #576071;
+      --faint: #98a0ad;
+      --accent: #2340f5;
+      --accent-soft: rgba(35, 64, 245, 0.07);
+      --accent-ink: #ffffff;
+      --mark: #ffe45c;
+      --mark-text: #0a0d13;
+      --shadow: 0 24px 48px -20px rgba(10, 20, 40, 0.35);
+      --sans: 'Archivo', 'Segoe UI', sans-serif;
+      --mono: 'Spline Sans Mono', Consolas, monospace;
+      --row-pad: 10px;
+      --thumb-w: 84px;
+      --thumb-h: 54px;
+      color-scheme: light;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0a0c10;
+      --surface: #101319;
+      --surface-alt: #0d1015;
+      --line: #1d222b;
+      --line-strong: #2b323e;
+      --text: #e8ebf1;
+      --dim: #8d96a6;
+      --faint: #565f6f;
+      --accent: #7a8fff;
+      --accent-soft: rgba(122, 143, 255, 0.1);
+      --accent-ink: #0a0c10;
+      --mark: rgba(255, 228, 92, 0.28);
+      --mark-text: #fff6c2;
+      --shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.8);
+      color-scheme: dark;
+    }
+
+    [data-density="comfort"] {
+      --row-pad: 16px;
+      --thumb-w: 120px;
+      --thumb-h: 76px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 400 14px/1.45 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select { font: inherit; color: inherit; }
+
+    mark {
+      background: var(--mark);
+      color: var(--mark-text);
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+
+    .frame {
+      width: min(1480px, 100% - 32px);
+      margin: 0 auto;
+      padding-bottom: 90px;
+    }
+
+    /* ---------- Header ---------- */
+    .header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 20px;
+      padding: 30px 0 22px;
+      border-bottom: 3px solid var(--text);
+    }
+
+    .header__title {
+      margin: 0;
+      font: 900 clamp(2.6rem, 7vw, 5.6rem)/0.82 var(--sans);
+      font-stretch: 125%;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+
+    .header__title span {
+      display: inline-block;
+      font-weight: 400;
+      font-stretch: 62%;
+      color: var(--accent);
+      letter-spacing: 0;
+      margin-left: 0.15em;
+    }
+
+    .header__side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 26px;
+      margin: 0;
+      font-family: var(--mono);
+    }
+
+    .stats div { text-align: right; }
+
+    .stats dt { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+
+    .stats dd { margin: 2px 0 0; font: 600 20px/1 var(--mono); }
+
+    .switch {
+      display: inline-flex;
+      padding: 2px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+
+    .switch button {
+      height: 26px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 4px;
+      background: none;
+      cursor: pointer;
+      font: 500 11.5px/1 var(--mono);
+      color: var(--dim);
+    }
+
+    .switch button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+
+    .switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    /* ---------- Toolbar ---------- */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 0 12px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    .toolbar__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search {
+      position: relative;
+      flex: 1 1 320px;
+      display: flex;
+      align-items: center;
+      height: 40px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .search svg { width: 16px; height: 16px; margin: 0 10px 0 12px; stroke: var(--dim); flex: none; }
+
+    .search input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      background: none;
+      border: 0;
+      outline: none;
+      font-size: 14.5px;
+      font-weight: 500;
+    }
+
+    .search input::placeholder { color: var(--faint); font-weight: 400; }
+
+    .search__count {
+      margin: 0 10px;
+      font: 500 12px/1 var(--mono);
+      color: var(--dim);
+      white-space: nowrap;
+    }
+
+    .search kbd {
+      margin-right: 8px;
+      padding: 3px 6px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      font: 500 11px/1 var(--mono);
+      color: var(--faint);
+    }
+
+    .select {
+      height: 40px;
+      padding: 0 30px 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;
+      appearance: none;
+      cursor: pointer;
+      font: 500 12.5px/1 var(--mono);
+    }
+
+    .select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 30px;
+      padding: 0 6px 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+
+    .pill span {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 999px;
+      background: var(--bg);
+      font: 500 11px/1 var(--mono);
+      color: var(--dim);
+    }
+
+    .pill:hover { border-color: var(--text); }
+
+    .pill.is-active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+    .pill.is-active span { background: rgba(255, 255, 255, 0.22); color: var(--accent-ink); }
+
+    .pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .alphabet {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      font: 500 11.5px/1 var(--mono);
+    }
+
+    .alphabet__label { margin-right: 8px; color: var(--faint); align-self: center; letter-spacing: 0.06em; text-transform: uppercase; font-size: 10.5px; }
+
+    .alphabet button {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 0;
+      border-radius: 3px;
+      background: none;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .alphabet button:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
+
+    .alphabet button:disabled { color: var(--line-strong); cursor: default; }
+
+    .alphabet button:focus-visible { outline: 2px solid var(--accent); }
+
+    /* ---------- Table ---------- */
+    .table {
+      width: 100%;
+      margin-top: 14px;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .table thead th {
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--line-strong);
+      font: 500 10.5px/1 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--faint);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .table td {
+      padding: var(--row-pad) 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    .table tbody tr:last-child td { border-bottom: 0; }
+
+    .row { cursor: default; transition: background 0.12s; outline: none; }
+
+    .row:hover { background: var(--accent-soft); }
+
+    .row:focus-visible { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+
+    .row.is-flash { animation: flash 1.2s ease; }
+
+    @keyframes flash { 0%, 40% { background: color-mix(in srgb, var(--mark) 60%, transparent); } }
+
+    .col-index { width: 46px; font: 500 12px/1 var(--mono); color: var(--faint); }
+
+    .col-thumb { width: calc(var(--thumb-w) + 24px); }
+
+    .thumb {
+      position: relative;
+      display: block;
+      width: var(--thumb-w);
+      height: var(--thumb-h);
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--bg);
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: transform 0.15s, border-color 0.15s, width 0.2s, height 0.2s;
+    }
+
+    .thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top left;
+    }
+
+    .thumb:hover { border-color: var(--accent); transform: scale(1.04); }
+
+    .thumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .thumb.is-missing img { display: none; }
+
+    .thumb.is-missing::after {
+      content: attr(data-initials);
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font: 800 16px/1 var(--sans);
+      font-stretch: 125%;
+      color: var(--faint);
+    }
+
+    .col-app { width: auto; }
+
+    .col-category { width: 150px; }
+
+    .col-tags { width: 250px; }
+
+    .col-file { width: 190px; }
+
+    .app-name {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.005em;
+    }
+
+    .app-description {
+      display: block;
+      max-width: 70ch;
+      margin-top: 2px;
+      color: var(--dim);
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    [data-density="comfort"] .app-description { white-space: normal; }
+
+    .category {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .category i { width: 8px; height: 8px; border-radius: 2px; background: var(--cat-colour, var(--accent)); }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+
+    .tag-list li {
+      padding: 2px 7px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: var(--surface-alt);
+      font: 500 11px/1.4 var(--mono);
+      color: var(--dim);
+      white-space: nowrap;
+    }
+
+    .col-file { font: 400 12px/1.3 var(--mono); color: var(--dim); overflow-wrap: anywhere; }
+
+    .col-action { width: 96px; white-space: nowrap; text-align: right; }
+
+    .open {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 5px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .open:hover, .row:focus-visible .open { background: var(--accent); color: var(--accent-ink); }
+
+    .open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .group-row td {
+      padding: 18px 12px 8px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--line-strong);
+      font: 800 12px/1 var(--sans);
+      font-stretch: 115%;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .group-row span { margin-left: 8px; font: 500 11px/1 var(--mono); color: var(--faint); letter-spacing: 0; }
+
+    .empty-row td { padding: 60px 20px; text-align: center; color: var(--dim); }
+
+    .empty-row strong { display: block; margin-bottom: 8px; font: 800 22px/1.1 var(--sans); font-stretch: 112%; color: var(--text); }
+
+    .link-button {
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 14px;
+      font: 400 11.5px/1 var(--mono);
+      color: var(--faint);
+    }
+
+    .legend kbd {
+      margin-right: 4px;
+      padding: 2px 5px;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      font: inherit;
+      color: var(--dim);
+    }
+
+    /* ---------- Hover popover & dialog ---------- */
+    .popover {
+      position: fixed;
+      z-index: 60;
+      width: 360px;
+      padding: 6px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+      transition: opacity 0.14s, transform 0.14s;
+    }
+
+    .popover.is-visible { opacity: 1; transform: none; }
+
+    .popover img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: top left; border-radius: 4px; background: var(--bg); }
+
+    .popover span { display: block; padding: 6px 4px 2px; font: 500 11px/1 var(--mono); color: var(--dim); }
+
+    .preview-dialog {
+      width: min(1100px, 100vw - 24px);
+      max-height: calc(100vh - 24px);
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .preview-dialog::backdrop { background: rgba(6, 8, 12, 0.6); }
+
+    .preview-dialog[open] { animation: open 0.18s ease-out; }
+
+    @keyframes open { from { opacity: 0; transform: translateY(8px); } }
+
+    .preview-dialog__head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .preview-dialog__head h2 { flex: 1; margin: 0; font: 800 17px/1.2 var(--sans); font-stretch: 112%; }
+
+    .preview-dialog__head h2 small { margin-left: 10px; font: 500 12px/1 var(--mono); color: var(--faint); }
+
+    .icon-button {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      background: none;
+      cursor: pointer;
+    }
+
+    .icon-button:hover { border-color: var(--text); }
+
+    .preview-dialog__body { max-height: calc(100vh - 90px); overflow: auto; background: var(--bg); }
+
+    .preview-dialog__body img { display: block; width: 100%; height: auto; }
+
+    @media (max-width: 1240px) {
+      .col-file { display: none; }
+      .col-tags { width: 210px; }
+    }
+
+    @media (max-width: 900px) {
+      .header { grid-template-columns: 1fr; }
+      .header__side { align-items: flex-start; }
+      .stats div { text-align: left; }
+      .table, .table tbody { display: block; border: 0; background: none; }
+      .table thead { display: none; }
+      .row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+          "thumb app action"
+          "thumb category category"
+          "thumb tags tags";
+        gap: 6px 12px;
+        margin-bottom: 8px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+      .row td { padding: 0; border: 0; width: auto; }
+      .col-index, .col-file { display: none; }
+      .col-thumb { grid-area: thumb; width: auto; }
+      .col-app { grid-area: app; min-width: 0; }
+      .col-action { grid-area: action; }
+      .col-category { grid-area: category; }
+      .col-tags { grid-area: tags; }
+      .app-description { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+      .group-row { display: block; }
+      .group-row td { display: block; background: none; border: 0; padding: 18px 2px 8px; }
+      .empty-row, .empty-row td { display: block; }
+      .alphabet { display: none; }
+    }
+
+    @media (max-width: 520px) {
+      .col-tags { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <header class="header">
+      <h1 class="header__title">Tools<span>/ web apps</span></h1>
+      <div class="header__side">
+        <dl class="stats">
+          <div><dt>Apps</dt><dd id="statApps">—</dd></div>
+          <div><dt>Categories</dt><dd id="statCategories">—</dd></div>
+          <div><dt>Tags</dt><dd id="statTags">—</dd></div>
+        </dl>
+        <div class="switch" role="group" aria-label="Colour theme">
+          <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar" role="search">
+      <div class="toolbar__row">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search apps</span>
+          <input id="searchInput" type="search" placeholder="Filter by name, description, tag or file…" autocomplete="off" spellcheck="false">
+          <span class="search__count" id="searchCount" aria-live="polite"></span>
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <select class="select" id="sortSelect" aria-label="Sort apps">
+          <option value="name-asc">Sort: Name A–Z</option>
+          <option value="name-desc">Sort: Name Z–A</option>
+          <option value="category">Sort: Category</option>
+        </select>
+        <div class="switch" role="group" aria-label="Grouping">
+          <button type="button" data-group-choice="flat" aria-pressed="true">Flat</button>
+          <button type="button" data-group-choice="grouped" aria-pressed="false">Grouped</button>
+        </div>
+        <div class="switch" role="group" aria-label="Row density">
+          <button type="button" data-density-choice="compact" aria-pressed="true">Compact</button>
+          <button type="button" data-density-choice="comfort" aria-pressed="false">Comfort</button>
+        </div>
+      </div>
+      <div class="toolbar__row">
+        <div class="pills" id="categoryPills" aria-label="Filter by category"></div>
+      </div>
+      <div class="alphabet" id="alphabet" aria-label="Jump to letter"></div>
+    </div>
+
+    <main>
+      <table class="table" id="appTable" data-density="compact">
+        <thead>
+          <tr>
+            <th class="col-index" scope="col">#</th>
+            <th class="col-thumb" scope="col">Preview</th>
+            <th class="col-app" scope="col">App</th>
+            <th class="col-category" scope="col">Category</th>
+            <th class="col-tags" scope="col">Tags</th>
+            <th class="col-file" scope="col">File</th>
+            <th class="col-action" scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Launch</span></th>
+          </tr>
+        </thead>
+        <tbody id="appRows"></tbody>
+      </table>
+      <div class="legend" aria-hidden="true">
+        <span><kbd>/</kbd>search</span>
+        <span><kbd>↑</kbd><kbd>↓</kbd>move between rows</span>
+        <span><kbd>↵</kbd>open app</span>
+        <span><kbd>Space</kbd>preview screenshot</span>
+        <span><kbd>Dbl-click</kbd>open</span>
+      </div>
+    </main>
+  </div>
+
+  <div class="popover" id="popover" aria-hidden="true"><img id="popoverImage" alt=""><span id="popoverCaption"></span></div>
+
+  <dialog class="preview-dialog" id="previewDialog" aria-labelledby="previewTitle">
+    <div class="preview-dialog__head">
+      <h2 id="previewTitle"></h2>
+      <a class="open" id="previewLaunch" href="#" target="_blank" rel="noopener">Open ↗</a>
+      <button class="icon-button" id="previewClose" type="button" aria-label="Close preview">✕</button>
+    </div>
+    <div class="preview-dialog__body"><img id="previewImage" alt=""></div>
+  </dialog>
+
+  <script>
+    const aFallbackApps = [
+      {
+        id: 'sketch-studio',
+        name: 'Sketch Studio',
+        file: 'Sketch-Studio.html',
+        screenshot: 'screenshots/sketch-studio.png',
+        category: 'Diagramming',
+        tags: ['Canvas', 'PNG Export', 'Power Platform'],
+        description: 'Create hand-drawn style architecture and process diagrams with boxes, arrows, freehand pen, starter templates, and crisp PNG export.'
+      },
+      {
+        id: 'markdown-viewer',
+        name: 'Markdown Viewer',
+        file: 'markdown.html',
+        screenshot: 'screenshots/markdown.png',
+        category: 'Documentation',
+        tags: ['Markdown', 'Local Folder', 'Reader'],
+        description: 'Browse local folders of .md and .markdown files in a split-pane reader with formatted preview and one-click raw source toggle.'
+      },
+      {
+        id: 'interview-assessment-form',
+        name: 'Interview Assessment Form',
+        file: 'Interview Assessment Form.html',
+        screenshot: 'screenshots/interview-assessment-form.png',
+        category: 'Productivity',
+        tags: ['Forms', 'Scoring', 'PDF Export'],
+        description: 'Structured candidate interview scorecard with customisable questions, 1-5 ratings, interviewer comments, and clean print-to-PDF layout.'
+      }
+    ];
+
+    const sThemeStorageKey = 'toolsThemeDirectory';
+    const sDensityStorageKey = 'toolsDirectoryDensity';
+    const sAllCategories = 'All';
+    const aCategoryColours = ['#2340f5', '#e5484d', '#12a594', '#f5a524', '#8e4ec6', '#0090ff', '#46a758'];
+    const aLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const oState = { aApps: [], sQuery: '', sCategory: sAllCategories, sSort: 'name-asc', bGrouped: false, sDensity: 'compact', oCategoryColours: {} };
+
+    const eSearchInput = document.getElementById('searchInput');
+    const eSearchCount = document.getElementById('searchCount');
+    const eSortSelect = document.getElementById('sortSelect');
+    const eCategoryPills = document.getElementById('categoryPills');
+    const eAlphabet = document.getElementById('alphabet');
+    const eAppTable = document.getElementById('appTable');
+    const eAppRows = document.getElementById('appRows');
+    const eStatApps = document.getElementById('statApps');
+    const eStatCategories = document.getElementById('statCategories');
+    const eStatTags = document.getElementById('statTags');
+    const ePopover = document.getElementById('popover');
+    const ePopoverImage = document.getElementById('popoverImage');
+    const ePopoverCaption = document.getElementById('popoverCaption');
+    const ePreviewDialog = document.getElementById('previewDialog');
+    const ePreviewTitle = document.getElementById('previewTitle');
+    const ePreviewImage = document.getElementById('previewImage');
+    const ePreviewLaunch = document.getElementById('previewLaunch');
+    const ePreviewClose = document.getElementById('previewClose');
+    const aThemeButtons = Array.from(document.querySelectorAll('[data-theme-choice]'));
+    const aGroupButtons = Array.from(document.querySelectorAll('[data-group-choice]'));
+    const aDensityButtons = Array.from(document.querySelectorAll('[data-density-choice]'));
+    const bCanHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    const escapeHtml = (sValue) => String(sValue ?? '').replace(/[&<>"']/g, (sCharacter) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[sCharacter]));
+    const padNumber = (iValue) => String(iValue).padStart(2, '0');
+    const getInitials = (sName) => String(sName).split(/\s+/).map((sWord) => sWord.charAt(0)).join('').slice(0, 2).toUpperCase();
+    const getSearchText = (oApp) => [oApp.name, oApp.description, oApp.category, oApp.file, ...(oApp.tags || [])].join(' ').toLowerCase();
+    const isTypingTarget = (eTarget) => eTarget instanceof HTMLElement && (eTarget.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(eTarget.tagName));
+
+    const highlightMatch = (sText, sQuery) => {
+      const sSafeText = String(sText ?? '');
+      if (!sQuery) return escapeHtml(sSafeText);
+      const sLowerText = sSafeText.toLowerCase();
+      const aParts = [];
+      let iCursor = 0;
+      let iMatchIndex = sLowerText.indexOf(sQuery, iCursor);
+      while (iMatchIndex !== -1) {
+        aParts.push(escapeHtml(sSafeText.slice(iCursor, iMatchIndex)));
+        aParts.push(`<mark>${escapeHtml(sSafeText.slice(iMatchIndex, iMatchIndex + sQuery.length))}</mark>`);
+        iCursor = iMatchIndex + sQuery.length;
+        iMatchIndex = sLowerText.indexOf(sQuery, iCursor);
+      }
+      aParts.push(escapeHtml(sSafeText.slice(iCursor)));
+      return aParts.join('');
+    };
+
+    const saveSetting = (sKey, sValue) => {
+      try {
+        localStorage.setItem(sKey, sValue);
+      } catch (oError) {
+        console.warn(`Setting ${sKey} could not be saved.`, oError);
+      }
+    };
+
+    const readSetting = (sKey, sDefault) => {
+      try {
+        return localStorage.getItem(sKey) || sDefault;
+      } catch (oError) {
+        return sDefault;
+      }
+    };
+
+    const loadApps = async () => {
+      try {
+        const oResponse = await fetch('apps.json', { cache: 'no-cache' });
+        if (!oResponse.ok) throw new Error(`HTTP ${oResponse.status}`);
+        const aData = await oResponse.json();
+        if (!Array.isArray(aData) || aData.length === 0) throw new Error('apps.json is empty');
+        return aData;
+      } catch (oError) {
+        console.info('Using the built-in app list:', oError.message);
+        return aFallbackApps;
+      }
+    };
+
+    const setPressed = (aButtons, sAttribute, sValue) => {
+      aButtons.forEach((eButton) => eButton.setAttribute('aria-pressed', String(eButton.dataset[sAttribute] === sValue)));
+    };
+
+    const applyTheme = (sTheme) => {
+      document.documentElement.dataset.theme = sTheme;
+      setPressed(aThemeButtons, 'themeChoice', sTheme);
+      saveSetting(sThemeStorageKey, sTheme);
+    };
+
+    const applyDensity = (sDensity) => {
+      oState.sDensity = sDensity;
+      eAppTable.dataset.density = sDensity;
+      setPressed(aDensityButtons, 'densityChoice', sDensity);
+      saveSetting(sDensityStorageKey, sDensity);
+    };
+
+    const applyGrouping = (bGrouped) => {
+      oState.bGrouped = bGrouped;
+      setPressed(aGroupButtons, 'groupChoice', bGrouped ? 'grouped' : 'flat');
+      renderRows();
+    };
+
+    const getCategoryCounts = () => oState.aApps.reduce((oCounts, oApp) => {
+      oCounts[oApp.category] = (oCounts[oApp.category] || 0) + 1;
+      return oCounts;
+    }, {});
+
+    const assignCategoryColours = () => {
+      oState.oCategoryColours = Object.keys(getCategoryCounts()).sort().reduce((oColours, sCategory, iIndex) => {
+        oColours[sCategory] = aCategoryColours[iIndex % aCategoryColours.length];
+        return oColours;
+      }, {});
+    };
+
+    const sortApps = (aApps) => {
+      const aSorted = [...aApps];
+      const compareNames = (oFirst, oSecond) => oFirst.name.localeCompare(oSecond.name);
+      if (oState.sSort === 'name-desc') return aSorted.sort((oFirst, oSecond) => compareNames(oSecond, oFirst));
+      if (oState.sSort === 'category' || oState.bGrouped) return aSorted.sort((oFirst, oSecond) => oFirst.category.localeCompare(oSecond.category) || compareNames(oFirst, oSecond));
+      return aSorted.sort(compareNames);
+    };
+
+    const getVisibleApps = () => sortApps(oState.aApps.filter((oApp) => {
+      const bCategoryMatch = oState.sCategory === sAllCategories || oApp.category === oState.sCategory;
+      const bQueryMatch = oState.sQuery === '' || getSearchText(oApp).includes(oState.sQuery);
+      return bCategoryMatch && bQueryMatch;
+    }));
+
+    const findApp = (sAppId) => oState.aApps.find((oApp) => oApp.id === sAppId);
+
+    const renderStats = () => {
+      const aUniqueTags = new Set(oState.aApps.flatMap((oApp) => oApp.tags || []));
+      eStatApps.textContent = padNumber(oState.aApps.length);
+      eStatCategories.textContent = padNumber(Object.keys(getCategoryCounts()).length);
+      eStatTags.textContent = padNumber(aUniqueTags.size);
+    };
+
+    const renderPills = () => {
+      const oCounts = getCategoryCounts();
+      const aCategories = [sAllCategories, ...Object.keys(oCounts).sort()];
+      eCategoryPills.innerHTML = aCategories.map((sCategory) => {
+        const iCount = sCategory === sAllCategories ? oState.aApps.length : oCounts[sCategory];
+        const bActive = sCategory === oState.sCategory;
+        return `<button class="pill${bActive ? ' is-active' : ''}" type="button" data-category="${escapeHtml(sCategory)}" aria-pressed="${bActive}">${escapeHtml(sCategory)}<span>${iCount}</span></button>`;
+      }).join('');
+    };
+
+    const renderAlphabet = (aVisibleApps) => {
+      const aAvailable = new Set(aVisibleApps.map((oApp) => oApp.name.charAt(0).toUpperCase()));
+      const sButtons = aLetters.map((sLetter) => `<button type="button" data-letter="${sLetter}"${aAvailable.has(sLetter) ? '' : ' disabled'}>${sLetter}</button>`).join('');
+      eAlphabet.innerHTML = `<span class="alphabet__label">Jump</span>${sButtons}`;
+    };
+
+    const renderRow = (oApp) => {
+      const sQuery = oState.sQuery;
+      const sTags = (oApp.tags || []).map((sTag) => `<li>${highlightMatch(sTag, sQuery)}</li>`).join('');
+      return `
+        <tr class="row" tabindex="0" data-app-id="${escapeHtml(oApp.id)}" data-letter="${escapeHtml(oApp.name.charAt(0).toUpperCase())}">
+          <td class="col-index">${padNumber(oState.aApps.indexOf(oApp) + 1)}</td>
+          <td class="col-thumb">
+            <button class="thumb" type="button" tabindex="-1" data-action="preview" data-initials="${escapeHtml(getInitials(oApp.name))}" aria-label="Preview ${escapeHtml(oApp.name)}">
+              <img src="${encodeURI(oApp.screenshot || '')}" alt="" loading="lazy" decoding="async">
+            </button>
+          </td>
+          <td class="col-app">
+            <span class="app-name">${highlightMatch(oApp.name, sQuery)}</span>
+            <span class="app-description">${highlightMatch(oApp.description, sQuery)}</span>
+          </td>
+          <td class="col-category"><span class="category" style="--cat-colour:${oState.oCategoryColours[oApp.category]}"><i aria-hidden="true"></i>${escapeHtml(oApp.category)}</span></td>
+          <td class="col-tags"><ul class="tag-list">${sTags}</ul></td>
+          <td class="col-file">${highlightMatch(oApp.file, sQuery)}</td>
+          <td class="col-action"><a class="open" href="${encodeURI(oApp.file)}" target="_blank" rel="noopener" tabindex="-1">Open ↗</a></td>
+        </tr>`;
+    };
+
+    const renderGroupedRows = (aVisibleApps) => {
+      const oGroups = aVisibleApps.reduce((oAccumulator, oApp) => {
+        (oAccumulator[oApp.category] = oAccumulator[oApp.category] || []).push(oApp);
+        return oAccumulator;
+      }, {});
+      return Object.keys(oGroups).sort().map((sCategory) => `
+        <tr class="group-row"><td colspan="7">${escapeHtml(sCategory)}<span>${oGroups[sCategory].length}</span></td></tr>
+        ${oGroups[sCategory].map(renderRow).join('')}`).join('');
+    };
+
+    const renderEmptyRow = () => `
+      <tr class="empty-row"><td colspan="7">
+        <strong>No matches.</strong>
+        Nothing matches “${escapeHtml(oState.sQuery)}”${oState.sCategory === sAllCategories ? '' : ` in ${escapeHtml(oState.sCategory)}`}. <button class="link-button" type="button" data-action="reset">Clear filters</button>
+      </td></tr>`;
+
+    const renderRows = () => {
+      const aVisibleApps = getVisibleApps();
+      if (!aVisibleApps.length) {
+        eAppRows.innerHTML = renderEmptyRow();
+      } else {
+        eAppRows.innerHTML = oState.bGrouped ? renderGroupedRows(aVisibleApps) : aVisibleApps.map(renderRow).join('');
+      }
+      eSearchCount.textContent = `${aVisibleApps.length}/${oState.aApps.length}`;
+      renderAlphabet(aVisibleApps);
+    };
+
+    const renderAll = () => {
+      renderPills();
+      renderRows();
+    };
+
+    const openPreview = (oApp) => {
+      if (!oApp) return;
+      hidePopover();
+      ePreviewTitle.innerHTML = `${escapeHtml(oApp.name)}<small>${escapeHtml(oApp.file)}</small>`;
+      ePreviewImage.src = encodeURI(oApp.screenshot || '');
+      ePreviewImage.alt = `Screenshot of ${oApp.name}`;
+      ePreviewLaunch.href = encodeURI(oApp.file);
+      ePreviewDialog.showModal();
+    };
+
+    const launchApp = (oApp) => {
+      if (oApp) window.open(encodeURI(oApp.file), '_blank', 'noopener');
+    };
+
+    const showPopover = (eThumb) => {
+      const eRow = eThumb.closest('.row');
+      const oApp = eRow ? findApp(eRow.dataset.appId) : null;
+      if (!oApp || eThumb.classList.contains('is-missing')) return;
+      ePopoverImage.src = encodeURI(oApp.screenshot || '');
+      ePopoverCaption.textContent = `${oApp.name} — click to enlarge`;
+      const oRect = eThumb.getBoundingClientRect();
+      const iPopoverWidth = 360;
+      const iPopoverHeight = 390;
+      const iLeft = Math.min(oRect.right + 14, window.innerWidth - iPopoverWidth - 12);
+      const iTop = Math.max(12, Math.min(oRect.top + oRect.height / 2 - iPopoverHeight / 2, window.innerHeight - iPopoverHeight - 12));
+      ePopover.style.left = `${iLeft}px`;
+      ePopover.style.top = `${iTop}px`;
+      ePopover.classList.add('is-visible');
+    };
+
+    const hidePopover = () => ePopover.classList.remove('is-visible');
+
+    const resetFilters = () => {
+      oState.sQuery = '';
+      oState.sCategory = sAllCategories;
+      eSearchInput.value = '';
+      renderAll();
+    };
+
+    const jumpToLetter = (sLetter) => {
+      const eRow = eAppRows.querySelector(`.row[data-letter="${sLetter}"]`);
+      if (!eRow) return;
+      eRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      eRow.focus({ preventScroll: true });
+      eRow.classList.remove('is-flash');
+      void eRow.offsetWidth;
+      eRow.classList.add('is-flash');
+    };
+
+    const moveRowFocus = (eCurrentRow, iDirection) => {
+      const aRows = Array.from(eAppRows.querySelectorAll('.row'));
+      const iIndex = aRows.indexOf(eCurrentRow);
+      const eNextRow = aRows[iIndex + iDirection];
+      if (eNextRow) eNextRow.focus();
+    };
+
+    const handleRowsClick = (oEvent) => {
+      const eAction = oEvent.target.closest('[data-action]');
+      if (!eAction) return;
+      if (eAction.dataset.action === 'reset') {
+        resetFilters();
+        return;
+      }
+      const eRow = eAction.closest('.row');
+      if (eAction.dataset.action === 'preview' && eRow) openPreview(findApp(eRow.dataset.appId));
+    };
+
+    const handleRowsKeydown = (oEvent) => {
+      const eRow = oEvent.target.closest('.row');
+      if (!eRow || oEvent.target !== eRow) return;
+      const oApp = findApp(eRow.dataset.appId);
+      if (oEvent.key === 'ArrowDown' || oEvent.key === 'ArrowUp') {
+        oEvent.preventDefault();
+        moveRowFocus(eRow, oEvent.key === 'ArrowDown' ? 1 : -1);
+      }
+      if (oEvent.key === 'Enter') {
+        oEvent.preventDefault();
+        launchApp(oApp);
+      }
+      if (oEvent.key === ' ') {
+        oEvent.preventDefault();
+        openPreview(oApp);
+      }
+    };
+
+    const handleImageError = (oEvent) => {
+      if (oEvent.target.tagName !== 'IMG') return;
+      const eThumb = oEvent.target.closest('.thumb');
+      if (eThumb) eThumb.classList.add('is-missing');
+    };
+
+    const bindEvents = () => {
+      aThemeButtons.forEach((eButton) => eButton.addEventListener('click', () => applyTheme(eButton.dataset.themeChoice)));
+      aDensityButtons.forEach((eButton) => eButton.addEventListener('click', () => applyDensity(eButton.dataset.densityChoice)));
+      aGroupButtons.forEach((eButton) => eButton.addEventListener('click', () => applyGrouping(eButton.dataset.groupChoice === 'grouped')));
+      eSearchInput.addEventListener('input', () => {
+        oState.sQuery = eSearchInput.value.trim().toLowerCase();
+        renderRows();
+      });
+      eSearchInput.addEventListener('keydown', (oEvent) => {
+        if (oEvent.key === 'ArrowDown') {
+          const eFirstRow = eAppRows.querySelector('.row');
+          if (eFirstRow) {
+            oEvent.preventDefault();
+            eFirstRow.focus();
+          }
+        }
+        if (oEvent.key === 'Enter') {
+          const eFirstRow = eAppRows.querySelector('.row');
+          if (eFirstRow) launchApp(findApp(eFirstRow.dataset.appId));
+        }
+        if (oEvent.key === 'Escape' && eSearchInput.value) {
+          eSearchInput.value = '';
+          oState.sQuery = '';
+          renderRows();
+        }
+      });
+      eSortSelect.addEventListener('change', () => {
+        oState.sSort = eSortSelect.value;
+        renderRows();
+      });
+      eCategoryPills.addEventListener('click', (oEvent) => {
+        const ePill = oEvent.target.closest('[data-category]');
+        if (!ePill) return;
+        oState.sCategory = ePill.dataset.category;
+        renderAll();
+      });
+      eAlphabet.addEventListener('click', (oEvent) => {
+        const eLetter = oEvent.target.closest('[data-letter]');
+        if (eLetter && !eLetter.disabled) jumpToLetter(eLetter.dataset.letter);
+      });
+      eAppRows.addEventListener('click', handleRowsClick);
+      eAppRows.addEventListener('dblclick', (oEvent) => {
+        const eRow = oEvent.target.closest('.row');
+        if (eRow && !oEvent.target.closest('a, button')) launchApp(findApp(eRow.dataset.appId));
+      });
+      eAppRows.addEventListener('keydown', handleRowsKeydown);
+      eAppRows.addEventListener('error', handleImageError, true);
+      if (bCanHover) {
+        eAppRows.addEventListener('mouseover', (oEvent) => {
+          const eThumb = oEvent.target.closest('.thumb');
+          if (eThumb) showPopover(eThumb);
+        });
+        eAppRows.addEventListener('mouseout', (oEvent) => {
+          const eThumb = oEvent.target.closest('.thumb');
+          if (eThumb && !eThumb.contains(oEvent.relatedTarget)) hidePopover();
+        });
+        window.addEventListener('scroll', hidePopover, { passive: true });
+      }
+      ePreviewClose.addEventListener('click', () => ePreviewDialog.close());
+      ePreviewDialog.addEventListener('click', (oEvent) => {
+        if (oEvent.target === ePreviewDialog) ePreviewDialog.close();
+      });
+      document.addEventListener('keydown', (oEvent) => {
+        if (oEvent.key === '/' && !isTypingTarget(oEvent.target)) {
+          oEvent.preventDefault();
+          eSearchInput.focus();
+          eSearchInput.select();
+        }
+      });
+    };
+
+    const init = async () => {
+      applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+      applyDensity(readSetting(sDensityStorageKey, 'compact') === 'comfort' ? 'comfort' : 'compact');
+      bindEvents();
+      oState.aApps = await loadApps();
+      assignCategoryColours();
+      renderStats();
+      renderAll();
+    };
+
+    init();
+  </script>
+
+</body>
+</html>

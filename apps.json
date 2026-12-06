@@ -1,0 +1,29 @@
+[
+  {
+    "id": "sketch-studio",
+    "name": "Sketch Studio",
+    "file": "Sketch-Studio.html",
+    "screenshot": "screenshots/sketch-studio.png",
+    "category": "Diagramming",
+    "tags": ["Canvas", "PNG Export", "Power Platform"],
+    "description": "Create hand-drawn style architecture and process diagrams with boxes, arrows, freehand pen, starter templates, and crisp PNG export."
+  },
+  {
+    "id": "markdown-viewer",
+    "name": "Markdown Viewer",
+    "file": "markdown.html",
+    "screenshot": "screenshots/markdown.png",
+    "category": "Documentation",
+    "tags": ["Markdown", "Local Folder", "Reader"],
+    "description": "Browse local folders of .md and .markdown files in a split-pane reader with formatted preview and one-click raw source toggle."
+  },
+  {
+    "id": "interview-assessment-form",
+    "name": "Interview Assessment Form",
+    "file": "Interview Assessment Form.html",
+    "screenshot": "screenshots/interview-assessment-form.png",
+    "category": "Productivity",
+    "tags": ["Forms", "Scoring", "PDF Export"],
+    "description": "Structured candidate interview scorecard with customisable questions, 1–5 ratings, interviewer comments, and clean print-to-PDF layout."
+  }
+]
